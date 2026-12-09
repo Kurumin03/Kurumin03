@@ -8,7 +8,7 @@ I work at **TP Malaysia** and I'm the founder of **[Solaine Studio](https://sola
 
 My background is in robotics. For my university research at Ritsumeikan University, I used a camera and **YOLOv8** to help a **UR5e** robot arm locate a docking target and move toward it.
 
-These days, I spend part of my time building **Just One More Pawstep**, a puzzle game about guiding a cat into a box, and **Pelita Wedding Planner**, an app designed around Malaysian weddings. I'm also making **Celestial Gate**, a story-driven game in Unreal Engine.
+These days, I spend part of my time building **[Just One More Pawstep](https://opengame.io/g/8dzjqxni2y)**, a puzzle game about guiding a cat into a box, and **[Pelita Wedding Planner](https://pelitaweddingplanner.com/)**, an app designed around Malaysian weddings. I'm also making **Celestial Gate**, a story-driven game in Unreal Engine.
 
 **[🏰 Explore Solaine Studio →](https://solainestudio.com/)**
 
@@ -21,8 +21,8 @@ These days, I spend part of my time building **Just One More Pawstep**, a puzzle
 </p>
 
 <p align="center">
-  <a href="https://solainestudio.com/"><img src="assets/quest-pawstep.svg" width="49%" alt="Just One More Pawstep: a puzzle game about guiding a cat into a box" /></a>
-  <a href="https://solainestudio.com/"><img src="assets/quest-pelita.svg" width="49%" alt="Pelita Wedding Planner: an app designed around Malaysian weddings" /></a>
+  <a href="https://opengame.io/g/8dzjqxni2y"><img src="assets/quest-pawstep.svg" width="49%" alt="Just One More Pawstep: a puzzle game about guiding a cat into a box" /></a>
+  <a href="https://pelitaweddingplanner.com/"><img src="assets/quest-pelita.svg" width="49%" alt="Pelita Wedding Planner: an app designed around Malaysian weddings" /></a>
   <a href="https://solainestudio.com/"><img src="assets/quest-celestial.svg" width="49%" alt="Celestial Gate: an Unreal Engine game" /></a>
   <img src="assets/quest-research.svg" width="49%" alt="Robot arm docking research with YOLOv8 and a UR5e" />
 </p>
