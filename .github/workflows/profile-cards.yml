@@ -23,6 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Restore the last cards (kept if an API call fails)
+        run: |
+          mkdir -p dist
+          if git fetch -q --depth=1 origin cards; then git archive FETCH_HEAD | tar -x -C dist; fi
+
       - name: Render cards
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -30,7 +35,24 @@ jobs:
           SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
           SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
+          SPOTIFY_NEW_TOKEN_FILE: ${{ runner.temp }}/spotify_refresh_token
         run: python3 scripts/update_cards.py --out dist
+
+      # Spotify may replace the refresh token; save the new one or the next run fails.
+      # Needs a fine-grained token with "Secrets: Read and write" on this repo, stored as SECRETS_PAT.
+      - name: Save a rotated Spotify token
+        env:
+          GH_TOKEN: ${{ secrets.SECRETS_PAT }}
+        run: |
+          f="$RUNNER_TEMP/spotify_refresh_token"
+          [ -s "$f" ] || exit 0
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::Spotify issued a new refresh token, but SECRETS_PAT is not set, so it could not be saved."
+          else
+            gh secret set SPOTIFY_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY" < "$f"
+            echo "Saved the new Spotify refresh token."
+          fi
+          rm -f "$f"
 
       - name: Publish to the cards branch
         env:

@@ -178,6 +178,10 @@ def stats_card(s, note=""):
 
 # ================================================================ Spotify
 
+class ReconnectNeeded(Exception):
+    """The refresh token expired (6 months), was revoked, or was replaced."""
+
+
 def spotify_token():
     cid, secret, refresh = (os.environ.get(k) for k in (
         "SPOTIFY_CLIENT_ID", "SPOTIFY_CLIENT_SECRET", "SPOTIFY_REFRESH_TOKEN"))
@@ -185,8 +189,23 @@ def spotify_token():
         return None
     auth = base64.b64encode(("%s:%s" % (cid, secret)).encode()).decode()
     data = urllib.parse.urlencode({"grant_type": "refresh_token", "refresh_token": refresh}).encode()
-    res = http("https://accounts.spotify.com/api/token", data, {
-        "Authorization": "Basic " + auth, "Content-Type": "application/x-www-form-urlencoded"})
+    try:
+        res = http("https://accounts.spotify.com/api/token", data, {
+            "Authorization": "Basic " + auth, "Content-Type": "application/x-www-form-urlencoded"})
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")
+        if "invalid_grant" in detail:
+            raise ReconnectNeeded(detail)
+        raise RuntimeError("token refresh failed: %s %s" % (exc.code, detail))
+    # Spotify may rotate the refresh token; the old one stops working at once,
+    # so hand the new one to the workflow, which saves it as the repo secret.
+    new = res.get("refresh_token")
+    out = os.environ.get("SPOTIFY_NEW_TOKEN_FILE")
+    if new and new != refresh and out:
+        print("::add-mask::" + new)
+        with open(out, "w") as fh:
+            fh.write(new)
+        print("Spotify issued a new refresh token; the workflow will save it.")
     return res["access_token"]
 
 
@@ -318,13 +337,15 @@ def turntable(now, playing):
     return out
 
 
-def music_card(sp):
+def music_card(sp, state="ok"):
     W, H = 840, 310
     body = window(0, 0, W, H)
     now = sp["now"] if sp else None
     body += turntable(now, sp["playing"] if sp else False)
     x = 380
-    if sp is None:
+    if state == "reconnect":
+        label, color = "RECORD NEEDS RECONNECTING", RED
+    elif sp is None:
         label, color = "RECORD NOT CONNECTED", INK_SOFT
     elif sp["playing"]:
         label, color = "NOW PLAYING", RED
@@ -337,6 +358,8 @@ def music_card(sp):
             body += '<rect class="eq eq%d" x="%d" y="28" width="4" height="16" fill="%s"/>' % (i, x + w + 12 + i * 7, RED)
     if now:
         title, artist = now["title"], now["artist"]
+    elif state == "reconnect":
+        title, artist = "The needle slipped", "Spotify needs reconnecting (see scripts/spotify_auth.py)"
     else:
         title, artist = "Insert a record", "Spotify will appear here once it is connected"
     body += '<text x="%d" y="80" font-family="%s" font-size="23" font-weight="700" fill="%s">%s</text>' % (
@@ -398,7 +421,7 @@ def main():
     stamp = "updated " + dt.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
 
     if args.demo:
-        stats, sp = demo_stats(), demo_spotify()
+        stats, sp, state = demo_stats(), demo_spotify(), "ok"
         stamp = "sample data"
     else:
         token, login = os.environ.get("GITHUB_TOKEN"), os.environ.get("GH_LOGIN", "Kurumin03")
@@ -411,14 +434,27 @@ def main():
         if stats is None:
             stats = dict(demo_stats(), lifetime=0, commits_year=0, prs=0, issues=0, stars=0, repos=0, langs=[])
             stamp = "stats offline"
+        sp, state = None, "ok"
         try:
             sp = fetch_spotify()
+        except ReconnectNeeded as exc:
+            print("::warning::Spotify refresh token no longer works; run scripts/spotify_auth.py again.", exc)
+            state = "reconnect"
         except Exception as exc:
-            print("Spotify failed:", exc)
-            sp = None
+            print("::warning::Spotify failed this run:", exc)
+            state = "error"
 
-    write(args.out, "player-stats.svg", stats_card(stats, stamp))
-    write(args.out, "now-spinning.svg", music_card(sp))
+    # On a failed run, keep the last good card (the workflow restores it into --out).
+    if stamp == "stats offline" and os.path.exists(os.path.join(args.out, "player-stats.svg")):
+        print("keeping previous player-stats.svg")
+    else:
+        write(args.out, "player-stats.svg", stats_card(stats, stamp))
+    if args.demo:
+        write(args.out, "now-spinning.svg", music_card(sp))
+    elif state == "error" and os.path.exists(os.path.join(args.out, "now-spinning.svg")):
+        print("keeping previous now-spinning.svg")
+    else:
+        write(args.out, "now-spinning.svg", music_card(sp, state))
 
 
 if __name__ == "__main__":

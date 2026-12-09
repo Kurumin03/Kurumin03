@@ -10,6 +10,8 @@
    SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN
 
 Nothing is saved to disk; the refresh token is only printed in this terminal.
+Spotify refresh tokens last 6 months from when you log in here, so run this
+again about twice a year and update SPOTIFY_REFRESH_TOKEN.
 """
 import base64
 import getpass
@@ -64,7 +66,10 @@ def main():
     with urllib.request.urlopen(req) as resp:
         token = json.loads(resp.read())
     print("SPOTIFY_REFRESH_TOKEN =\n\n" + token["refresh_token"] + "\n")
+    import datetime
+    renew = datetime.date.today() + datetime.timedelta(days=180)
     print("Add it as a repository secret, together with the Client ID and Client Secret.")
+    print("Spotify refresh tokens expire after 6 months: run this again before %s." % renew.isoformat())
 
 
 if __name__ == "__main__":
