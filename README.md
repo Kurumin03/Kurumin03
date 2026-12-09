@@ -93,10 +93,8 @@ These days, I spend part of my time building **Just One More Pawstep**, a puzzle
 
 <p align="center">
   <a href="https://solainestudio.com/"><img src="assets/btn-website.svg" height="52" alt="Website" /></a>
-  <!-- TODO: replace with your LinkedIn profile URL -->
-  <a href="https://www.linkedin.com/in/YOUR-LINKEDIN-ID"><img src="assets/btn-linkedin.svg" height="52" alt="LinkedIn" /></a>
-  <!-- TODO: replace with your email address -->
-  <a href="mailto:you@example.com"><img src="assets/btn-email.svg" height="52" alt="Email" /></a>
+  <a href="https://www.linkedin.com/in/abdul-muhyi03/"><img src="assets/btn-linkedin.svg" height="52" alt="LinkedIn" /></a>
+  <a href="mailto:abdulmuhyi@solainestudio.com"><img src="assets/btn-email.svg" height="52" alt="Email" /></a>
   <a href="https://open.spotify.com/user/314crfdly7wbjcqq5c3d3eolwvfi"><img src="assets/btn-spotify.svg" height="52" alt="Spotify" /></a>
 </p>
 
