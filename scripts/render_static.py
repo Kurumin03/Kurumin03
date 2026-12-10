@@ -17,6 +17,7 @@ from pixelfont import measure, text_path  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets")
 LOGO_SRC = os.path.join(ROOT, "assets", "src", "solaine-logo.webp")
+PAWSTEP_SRC = os.path.join(ROOT, "assets", "src", "pawstep-keyart.jpg")
 
 
 def save(name, content):
@@ -207,6 +208,24 @@ def panel(fill, extra_defs=""):
 
 
 def art_pawstep():
+    """The game's own title art, cropped to the calico cat, the stool and the box."""
+    try:
+        from PIL import Image
+        im = Image.open(PAWSTEP_SRC).convert("RGB")
+        im = im.crop((930, 0, 1561, im.height)).resize((256, 360), Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=82, optimize=True)
+        uri = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    except Exception as exc:  # fall back to the drawn scene
+        print("pawstep art skipped:", exc)
+        return art_pawstep_drawn()
+    return panel(SKY) + (
+        '<image href="%s" xlink:href="%s" x="20" y="20" width="128" height="180" clip-path="url(#pc)" '
+        'preserveAspectRatio="xMidYMid slice"/>'
+        '<rect x="20" y="20" width="128" height="180" rx="6" fill="none" stroke="%s" stroke-width="2"/>' % (uri, uri, INK))
+
+
+def art_pawstep_drawn():
     out = panel(SKY)
     out += '<g clip-path="url(#pc)">'
     out += '<rect x="20" y="168" width="128" height="32" fill="#e9cf8f"/><rect x="20" y="168" width="128" height="3" fill="%s"/>' % FOREST
