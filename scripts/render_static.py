@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets")
 LOGO_SRC = os.path.join(ROOT, "assets", "src", "solaine-logo.webp")
 PAWSTEP_SRC = os.path.join(ROOT, "assets", "src", "pawstep-keyart.jpg")
+CELESTIAL_SRC = os.path.join(ROOT, "assets", "src", "celestial-keyart.jpg")
 
 
 def save(name, content):
@@ -261,6 +262,26 @@ def art_pelita():
 
 
 def art_celestial():
+    """The game's own art, cropped to the traveller and the walled city."""
+    try:
+        from PIL import Image
+        im = Image.open(CELESTIAL_SRC).convert("RGB")
+        w = round(im.height * 128 / 180)
+        x0 = round(im.width * 0.70) - w // 2
+        im = im.crop((x0, 0, x0 + w, im.height)).resize((256, 360), Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=82, optimize=True)
+        uri = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    except Exception as exc:
+        print("celestial art skipped:", exc)
+        return art_celestial_drawn()
+    return panel(SKY) + (
+        '<image href="%s" xlink:href="%s" x="20" y="20" width="128" height="180" clip-path="url(#pc)" '
+        'preserveAspectRatio="xMidYMid slice"/>'
+        '<rect x="20" y="20" width="128" height="180" rx="6" fill="none" stroke="%s" stroke-width="2"/>' % (uri, uri, INK))
+
+
+def art_celestial_drawn():
     defs = (
         '<linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">'
         '<stop offset="0" stop-color="%s"/><stop offset=".7" stop-color="%s"/><stop offset="1" stop-color="#7a6aa0"/></linearGradient>'
